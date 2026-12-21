@@ -53,7 +53,7 @@ p { margin: 0; }
 .hero-text { position: relative; z-index: 1; padding-block: var(--s6) var(--s5); display: grid; gap: var(--s3); }
 .eyebrow { color: var(--amber); font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase; }
 .hero h1 { font-size: clamp(2.75rem, 7vw, 5.25rem); font-weight: 500; letter-spacing: -0.015em; }
-.lede { max-width: 40ch; font-size: clamp(1.125rem, 2.2vw, 1.375rem); color: var(--paper); line-height: 1.5; }
+.lede { max-width: 46ch; font-size: clamp(1.125rem, 2.2vw, 1.375rem); color: var(--paper); line-height: 1.5; }
 .lede em { font-style: normal; color: var(--amber); }
 .links { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: 0.9375rem; }
 .links a { text-decoration: none; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
@@ -118,7 +118,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <div class="wrap hero-text">
     <p class="eyebrow">Machine learning engineer · Paris</p>
     <h1>Yvann Vincent</h1>
-    <p class="lede">I build <em>small</em> foundation models for time series, from the corpus to the released weights, and measure them on public benchmarks.</p>
+    <p class="lede">I build <em>small</em> foundation models for time series, from the corpus to the released weights. The goal: action-conditioned world models that learn cause and effect from time series, to forecast large systems, their attractors and recurrences, and where they are heading.</p>
     <nav class="links" aria-label="Profiles">
       <a href="https://github.com/IUseAMouse">GitHub</a>
       <a href="https://huggingface.co/IUseAMouse">Hugging Face</a>
@@ -129,8 +129,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 </header>
 
 <div class="wrap figures" role="list">
-  <div class="figure" role="listitem"><b>0.4763</b><span>GIFT-Eval CRPS of TimeSSM-10M, zero-shot, 97 configurations</span></div>
-  <div class="figure" role="listitem"><b>8th / 20</b><span>TimeJEPA-EBM on the verified CAFE board, at 1.1M parameters</span></div>
+  <div class="figure" role="listitem"><b>0.4763</b><span>GIFT-Eval CRPS of TimeSSM-10M: best sub-10M model under a commercial-use licence at release</span></div>
+  <div class="figure" role="listitem"><b>3rd</b><span>at forecasting events on the verified CAFE board, TimeJEPA-EBM, from a 0.6M encoder</span></div>
   <div class="figure" role="listitem"><b>6 / 6</b><span>forecasters whose CRPS RateIN lowers on GIFT-Eval, 1.4M to 256M parameters</span></div>
 </div>
 
@@ -147,7 +147,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <div class="project-text">
         <p class="meta">Model · November 2026 · 9.98M parameters</p>
         <h3>TimeSSM-10M</h3>
-        <p>A zero-shot forecaster whose trunk interleaves diagonal state space layers with attention, with a quantile head. It chooses the sampling rate it reads a series at, through RateIN.</p>
+        <p>A zero-shot forecaster whose trunk interleaves diagonal state space layers with attention, with a quantile head. It chooses the sampling rate it reads a series at, through RateIN, an inference-time resampling layer driven by a backtest.</p>
         <ul class="stats">
           <li><b>0.4763</b><span>CRPS, GIFT-Eval</span></li>
           <li><b>0.6948</b><span>MASE, GIFT-Eval</span></li>
@@ -190,7 +190,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <div class="project-text">
         <p class="meta">Paper · 2026 · inference-time method</p>
         <h3>RateIN: time series foundation models have a sampling problem</h3>
-        <p>A frozen forecaster reads a series at whatever rate it was recorded. RateIN resamples the context, forecasts on the new grid and brings the quantiles back, choosing the factor by a backtest on the series' own past. On GIFT-Eval it lowers the CRPS of all six models tested, by 0.5 to 11 %.</p>
+        <p>A frozen forecaster reads a series at whatever rate it was recorded. RateIN resamples the context, forecasts on the new grid and brings the quantiles back, choosing the factor by a backtest on the series' own past. On GIFT-Eval it lowers the CRPS of all six models tested, by 0.5 to 11 %, most clearly on compact models such as Chronos-Bolt and TimeSSM-2.5M. A free rule, moving every series to about 24 samples per cycle of its season, keeps most of that gain.</p>
         <nav class="links" aria-label="RateIN">
           <a href="https://doi.org/10.5281/zenodo.25196816">Paper</a>
           <a href="https://github.com/IUseAMouse/TimeJEPA">Code</a>
@@ -228,18 +228,16 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <div>
       <h3 class="col-title">Experience</h3>
       <ol class="timeline">
-        <li><time>2024 – now</time><div><strong>Machine Learning Engineer, Ipsos Synthesio</strong><p>Probabilistic forecasting APIs, change-point detection and drift monitoring on a multi-petabyte datalake; LLM agents in production.</p></div></li>
+        <li><time>2024 – now</time><div><strong>Machine Learning Engineer, Ipsos Synthesio</strong><p>Forecasting through dictionary learning, probabilistic forecasting APIs, change-point detection and drift monitoring on a multi-petabyte datalake; highly parameter-efficient demographic classifiers from online bios; zero-shot logo recognition; LLM agents in production.</p></div></li>
         <li><time>2024 – now</time><div><strong>Lecturer, EFREI Paris</strong><p>Graduate course on data lakes and data integration, designed from scratch.</p></div></li>
-        <li><time>2024</time><div><strong>Founding Engineer, AIpatch</strong><p>E-commerce fraud detection; 2nd place, STATION F pitch contest.</p></div></li>
         <li><time>2023 – 2024</time><div><strong>Research Engineer intern, Acadys</strong><p>Language models for long-form generation.</p></div></li>
-        <li><time>2022</time><div><strong>Research Engineer intern, Quant AI Lab</strong><p>Multimodal emotion recognition on live phone calls.</p></div></li>
+        <li><time>2022</time><div><strong>Research Engineer intern, Quant AI Lab</strong><p>Emotion recognition from vocal time series on live phone calls.</p></div></li>
       </ol>
     </div>
     <div>
       <h3 class="col-title">Education</h3>
       <ol class="timeline">
-        <li><time>2018 – 2023</time><div><strong>ESILV, Master of Engineering</strong><p>Data science and AI.</p></div></li>
-        <li><time>2023</time><div><strong>UCLA, double-degree year</strong><p>Neural networks, statistical learning, big data.</p></div></li>
+        <li><time>2018 – 2023</time><div><strong>ESILV, Bachelor and Master of Engineering</strong><p>Data science and AI. Final year at UCLA Extension, Los Angeles, with graduate coursework at the UCLA Samueli School of Engineering, including ECE C247, Neural Networks and Deep Learning.</p></div></li>
       </ol>
       <h3 class="col-title" style="margin-top: var(--s4)">Talks</h3>
       <ol class="timeline">
