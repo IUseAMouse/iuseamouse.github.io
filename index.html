@@ -54,6 +54,7 @@ p { margin: 0; }
 .eyebrow { color: var(--amber); font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase; }
 .hero h1 { font-size: clamp(2.75rem, 7vw, 5.25rem); font-weight: 500; letter-spacing: -0.015em; }
 .lede { max-width: 46ch; font-size: clamp(1.125rem, 2.2vw, 1.375rem); color: var(--paper); line-height: 1.5; }
+.lede { display: grid; gap: 0.75em; }
 .lede em { font-style: normal; color: var(--amber); }
 .links { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: 0.9375rem; }
 .links a { text-decoration: none; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
@@ -123,11 +124,14 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <div class="wrap hero-text">
     <p class="eyebrow">Machine learning engineer · Paris</p>
     <h1>Yvann Vincent</h1>
-    <p class="lede">I build <em>small</em> foundation models for time series, from the corpus to the released weights. The goal: action-conditioned world models that learn cause and effect from time series, to forecast large systems, their attractors and recurrences, and where they are heading.</p>
+    <div class="lede">
+      <p>I build <em>small</em> foundation models for time series, from the corpus to the released weights.</p>
+      <p>My goal is to build action-conditioned world models that learn cause and effect from time series, to forecast large systems, their attractors and recurrences, and where they are heading.</p>
+    </div>
     <nav class="links" aria-label="Profiles">
       <a href="https://github.com/IUseAMouse">GitHub</a>
       <a href="https://huggingface.co/IUseAMouse">Hugging Face</a>
-      <a href="https://www.linkedin.com/in/">LinkedIn</a>
+      <a href="https://www.linkedin.com/in/yvann-vincent-46b848226/">LinkedIn</a>
       <a href="mailto:yvann.vincent@gmail.com">Email</a>
     </nav>
   </div>
