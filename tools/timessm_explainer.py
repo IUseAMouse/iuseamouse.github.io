@@ -171,97 +171,120 @@ class Explainer(Scene):
         self.play(FadeOut(VGroup(piece, cuts, plab, toks, fut, flab, layers, loop, twice, up, glow, head, to_head, hlab)),
                   run_time=0.6)
 
-        # 3b. inside an S4D layer
-        head_s4d = T("Inside an S4D layer", 30, PAPER, BOLD).move_to(UP * 2.55)
-        self.play(FadeIn(head_s4d), self.caption("Each of its 704 channels is a linear system in continuous time"), run_time=0.9)
-        eq1 = M_("d<i>x</i>/d<i>t</i> = <i>a</i> <i>x</i>(<i>t</i>) + <i>b</i> <i>u</i>(<i>t</i>)          "
-                 "<i>y</i>(<i>t</i>) = Re(<i>c</i> · <i>x</i>(<i>t</i>)) + <i>d</i> <i>u</i>(<i>t</i>)", 34).move_to(UP * 1.45)
-        note1 = T("32 complex states, Re(a) < 0: stable by construction", 20, FAINT).next_to(eq1, DOWN, buff=0.3)
-        self.play(Write(eq1), run_time=1.6)
-        self.play(FadeIn(note1), run_time=0.6)
-        self.wait(1.4)
-        eq2 = M_("<i><span overline='single'>A</span></i> = <i>e</i><sup><i>Δa</i></sup>          <i><span overline='single'>B</span></i> = (<i><span overline='single'>A</span></i> − 1) / <i>a</i> · <i>b</i>", 34).move_to(DOWN * 0.2)
-        eq3 = M_("<i>x</i><sub><i>t</i></sub> = <i><span overline='single'>A</span></i> <i>x</i><sub><i>t</i>−1</sub> + <i><span overline='single'>B</span></i> <i>u</i><sub><i>t</i></sub>", 34, AMBER).next_to(eq2, DOWN, buff=0.45)
-        self.play(self.caption("Sampled every Δ with a zero-order hold, it becomes a recurrence"), FadeIn(eq2, shift=UP * 0.1), run_time=1.0)
-        self.play(Write(eq3), run_time=1.2)
-        self.wait(1.6)
-        eq4 = M_("<i>y</i> = <i>K</i> ∗ <i>u</i>          <i>K</i><sub><i>j</i></sub> = Re(<i>c</i> · <i><span overline='single'>A</span></i><sup><i>j</i></sup> <i><span overline='single'>B</span></i>)", 34, AMBER).move_to(UP * 1.6)
-        self.play(FadeOut(VGroup(eq1, note1, eq2)), eq3.animate.scale(0.75).move_to(UP * 1.6 + LEFT * 3.6),
-                  self.caption("Unrolled, the recurrence is one convolution, computed by FFT"), run_time=1.0)
-        eq4.next_to(eq3, RIGHT, buff=1.0)
-        arrow34 = Arrow(eq3.get_right(), eq4.get_left(), buff=0.15, color=FAINT, stroke_width=2, max_tip_length_to_length_ratio=0.15)
-        self.play(GrowArrow(arrow34), FadeIn(eq4, shift=LEFT * 0.1), run_time=1.0)
+        # 3b. the principle: one phenomenon, many recordings
+        head = T("One phenomenon, many recordings", 30, PAPER, BOLD).move_to(UP * 2.75)
+        f = lambda t: 0.75 * np.sin(2 * np.pi * (t - 6) / 24) + 0.3 * np.sin(4 * np.pi * t / 24 + 1.0)
+        hx = lambda t: -4.6 + 8.8 * t / 48
+        curve = FunctionGraph(lambda x: 1.55 + 0.55 * f((x + 4.6) * 48 / 8.8), x_range=[-4.6, 4.2, 0.02],
+                              color=PAPER, stroke_width=3.5)
+        glow = curve.copy().set_stroke(AMBER, 10, 0.12)
+        self.play(FadeIn(head), self.caption("A series is a phenomenon we only see at the moments it is recorded"), run_time=1.0)
+        self.play(Create(curve), FadeIn(glow), run_time=2.4)
+        self.wait(1.0)
+        rows = VGroup()
+        for i, (lab, st) in enumerate((("every 30 min", 0.5), ("hourly", 1.0), ("every 2 h", 2.0))):
+            y = 0.05 - 1.0 * i
+            ts = np.arange(0, 48 + 1e-9, st)
+            dots = VGroup(*[Dot([hx(t), y + 0.32 * f(t), 0], radius=0.035 if st < 1 else 0.05, color=MUTED) for t in ts])
+            rows.add(VGroup(T(lab, 19, MUTED).next_to([-4.75, y, 0], LEFT, buff=0.1), dots))
+        self.play(self.caption("Recorded every 30 minutes, every hour or every 2 hours, it leaves different traces"), run_time=0.9)
+        for r in rows:
+            src = VGroup(*[Dot([d.get_x(), 1.55 + 0.55 * f((d.get_x() + 4.6) * 48 / 8.8), 0], radius=d.radius, color=AMBER)
+                           for d in r[1]])
+            self.play(FadeIn(r[0]), TransformFromCopy(src, r[1]), run_time=1.3)
+        self.wait(1.0)
+        self.play(self.caption("Like shadows on the wall of Plato's cave, they all show the same thing"), run_time=0.9)
+        self.wait(2.2)
+        brace = Brace(VGroup(*[r[1] for r in rows]), RIGHT, color=AMBER, buff=0.15)
+        one = T("one reading", 22, AMBER).next_to(brace, RIGHT, buff=0.15)
+        self.play(GrowFromCenter(brace), FadeIn(one), self.caption(
+            "So the model should read them as one: that is the inductive bias we want"), run_time=1.2)
+        self.wait(2.6)
+        self.play(FadeOut(VGroup(head, curve, glow, rows, brace, one)), run_time=0.8)
 
-        KS, WS = np.array(KD["ks"])[:, :28], np.array(KD["ws"])
-        x0, x1, yb, sy = -5.4, 5.4, -0.8, 1.05
-        dx = (x1 - x0) / (KS.shape[1] - 1)
-        base = Line([x0 - 0.2, yb, 0], [x1 + 0.2, yb, 0], color=LINE, stroke_width=1.5)
+        # 3c. a tool from dynamical systems: a state that evolves, read every delta
+        head = T("A tool from dynamical systems", 30, PAPER, BOLD).move_to(UP * 2.75)
+        lam, om, R, c0 = 0.045, 2 * np.pi / 24, 1.75, np.array([-3.4, -0.35, 0])
+        P = lambda t: c0 + R * np.exp(-lam * t) * np.array([np.cos(om * t), np.sin(om * t), 0])
+        traj = ParametricFunction(P, t_range=[0, 36, 0.05], color=PAPER, stroke_width=2.5, stroke_opacity=0.55)
+        tt = ValueTracker(0.0)
+        state = always_redraw(lambda: Dot(P(tt.get_value()), radius=0.09, color=AMBER))
+        lab_s = T("the state: the model's memory of the past", 19, MUTED).move_to(c0 + DOWN * 2.35)
+        self.play(FadeIn(head), self.caption("Inside, the model keeps a memory of the past: a state that moves continuously in time"), run_time=1.0)
+        self.add(state)
+        self.play(FadeIn(lab_s), tt.animate.set_value(36), Create(traj), run_time=4.0, rate_func=linear)
+        self.wait(0.8)
+        eqa = T("between two readings, the state turns and fades:", 22, MUTED).move_to([2.9, 1.2, 0])
+        eqb = M_("<i>x</i>  ←  <i>e</i><span size='small' rise='3500'>Δ·<i>a</i></span> · <i>x</i>  +  new input", 36, PAPER).next_to(eqa, DOWN, buff=0.35)
+        self.play(self.caption("We read it every Δ hours: one step turns and fades it by a fixed amount"), FadeIn(eqa), Write(eqb),
+                  run_time=1.6)
+        self.wait(2.0)
         wv = ValueTracker(1.0)
 
-        def kern():
-            w = wv.get_value(); i = np.interp(w, WS, np.arange(len(WS))); lo = int(np.floor(i)); hi = min(lo + 1, len(WS) - 1)
-            k = KS[lo] + (KS[hi] - KS[lo]) * (i - lo)
-            g = VGroup()
-            for j, v in enumerate(k):
-                p = np.array([x0 + dx * j, yb + sy * v, 0])
-                g.add(Line([p[0], yb, 0], p, color=AMBER, stroke_width=2.2), Dot(p, radius=0.045, color=AMBER))
-            return g
+        def samples():
+            w = wv.get_value(); ts = np.arange(0, 36 + 1e-9, w)
+            return VGroup(*[Dot(P(t), radius=0.06 if w >= 1 else 0.045, color=AMBER) for t in ts])
 
-        stems = always_redraw(kern)
-        klab = T("a real kernel of TimeSSM-10M: layer 1, channel 279", 18, FAINT).next_to(base, DOWN, buff=1.25).align_to(base, LEFT)
-        lag = T("lag j, in tokens of 16 steps", 18, FAINT).next_to(base, DOWN, buff=1.25).align_to(base, RIGHT)
-        self.play(Create(base), FadeIn(klab), FadeIn(lag), run_time=0.6)
-        self.add(stems); self.play(FadeIn(stems), run_time=1.0)
-        self.wait(1.4)
+        smp = always_redraw(samples)
+        eqc = M_("Δ = Δ<sub>0</sub> · <i>w</i>", 36, AMBER).next_to(eqb, DOWN, buff=0.6)
+        wlab = always_redraw(lambda: T({0.5: "every 30 min:  w = ½", 1.0: "hourly:  w = 1", 2.0: "every 2 h:  w = 2"}
+                                       [min((0.5, 1.0, 2.0), key=lambda v: abs(v - wv.get_value()))], 24, PAPER).next_to(eqc, DOWN, buff=0.35))
+        self.remove(state)
+        self.add(smp)
+        self.play(FadeIn(smp), FadeIn(eqc), FadeIn(wlab), self.caption("The rate of the series sets the step: Δ = Δ₀ · w"), run_time=1.2)
+        self.wait(2.0)
+        self.play(wv.animate.set_value(2.0), run_time=0.3)
+        self.wait(2.2)
+        self.play(wv.animate.set_value(0.5), run_time=0.3)
+        self.wait(2.2)
+        self.play(wv.animate.set_value(1.0), run_time=0.3)
+        self.play(self.caption("Three recordings, one trajectory, the same weights: the bias we wanted"), run_time=0.9)
+        self.wait(3.0)
+        self.remove(smp, wlab)
+        self.play(FadeOut(VGroup(head, traj, lab_s, eqa, eqb, eqc, samples(), wlab.copy())), run_time=0.8)
 
-        # 3c. the rate knob
-        eq5 = M_("Δ = <i>e</i><sup>log Δ</sup> · <i>w</i>          <i>w</i> = 24 / season", 32, PAPER)
-        eq5.move_to(UP * 1.6)
-        wtxt = always_redraw(lambda: T(f"w = {wv.get_value():.2f}", 30, AMBER, BOLD).move_to([4.6, 0.75, 0]))
-        self.play(FadeOut(VGroup(eq3, arrow34, eq4)), FadeIn(eq5, shift=UP * 0.1), FadeIn(wtxt),
-                  self.caption("The rate knob w scales Δ: one cycle spans the same model time at any rate"), run_time=1.0)
-        self.wait(1.0)
-        rate = always_redraw(lambda: T("hourly: a day is 24 steps" if wv.get_value() < 1.5 else
-                                       "read every 2 h: a day is 12 steps", 20, MUTED).move_to([4.2, 0.25, 0]))
-        self.play(FadeIn(rate), run_time=0.5)
-        self.play(wv.animate.set_value(2.0), run_time=3.0, rate_func=smooth)
-        self.wait(0.8)
-        self.play(self.caption("The kernel covers the same hours in half the steps; the weights do not change"), run_time=0.8)
-        self.play(wv.animate.set_value(1.0), run_time=2.2, rate_func=smooth)
-        self.wait(0.6)
-        self.play(self.caption("Δ is the same for every input, so changing Δ is changing the rate: why S4D, not Mamba"), run_time=0.8)
-        self.wait(2.6)
-        self.remove(stems, rate, wtxt)
-        self.play(FadeOut(VGroup(head_s4d, eq5, base, klab, lag, kern(), wtxt.copy(), rate.copy())), run_time=0.7)
+        # 3d. the same knob for the attention: positions in hours
+        head = T("The same knob for attention", 30, PAPER, BOLD).move_to(UP * 2.75)
+        X = lambda h: -5.0 + 10.0 * h / 12
+        ruler = VGroup(Line([X(0), -2.0, 0], [X(12), -2.0, 0], color=FAINT, stroke_width=1.5),
+                       *[Line([X(h), -2.08, 0], [X(h), -1.92, 0], color=FAINT, stroke_width=1.5) for h in range(13)],
+                       *[T(f"{h} h", 15, FAINT).move_to([X(h), -2.35, 0]) for h in range(0, 13, 2)])
+        top_row = VGroup(*[Dot([X(h), 0.75, 0], radius=0.07, color=PAPER) for h in range(13)])
+        bot = [Dot([X(i), -0.75, 0], radius=0.07, color=MUTED) for i in range(7)]
+        bot_row = VGroup(*bot)
+        lt = T("hourly", 19, MUTED).next_to(top_row, LEFT, buff=0.3)
+        lb = T("every 2 h", 19, MUTED).next_to([X(0), -0.75, 0], LEFT, buff=0.3)
+        self.play(FadeIn(head), self.caption("Attention compares moments by how far apart they are"), run_time=1.0)
+        self.play(Create(ruler), FadeIn(top_row), FadeIn(lt), run_time=1.2)
+        self.play(FadeIn(bot_row), FadeIn(lb), self.caption(
+            "Counted in tokens, the 2-hourly recording lands at the wrong times"), run_time=1.2)
+        mark = bot[3].copy().set_color(AMBER).scale(1.5)
+        note = T("6 h, placed at 3 h", 18, AMBER).next_to(mark, DOWN, buff=0.2)
+        self.play(FadeIn(mark), FadeIn(note), run_time=0.7)
+        self.wait(2.2)
+        eqp = M_("position = token index × <i>w</i>", 30, AMBER).move_to(UP * 1.8)
+        self.play(FadeIn(eqp), self.caption("Multiply each position by w = 2: every token moves to its real time"), run_time=1.0)
+        self.play(*[d.animate.move_to([X(2 * i), -0.75, 0]) for i, d in enumerate(bot)],
+                  mark.animate.move_to([X(6), -0.75, 0]), note.animate.next_to([X(6), -0.75, 0], DOWN, buff=0.3), run_time=2.2)
+        self.play(Transform(note, T("6 h, at 6 h", 18, AMBER).next_to([X(6), -0.75, 0], DOWN, buff=0.3)), run_time=0.6)
+        self.wait(1.6)
+        OM = 2 * np.pi / 12
 
-        # 3d. the same knob on the attention: RoPE
-        head_att = T("Causal attention, rotary positions", 30, PAPER, BOLD).move_to(UP * 2.55)
-        eq6 = M_("<i>q</i><sub><i>j</i></sub>, <i>k</i><sub><i>j</i></sub> rotated by the angle  <i>j</i> · <i>w</i> · <i>ω</i><sub><i>i</i></sub>", 32).move_to(UP * 1.5)
-        self.play(FadeIn(head_att), FadeIn(eq6, shift=UP * 0.1),
-                  self.caption("The same w scales the positions of the attention (RoPE)"), run_time=1.0)
-        OM = 0.55
-        wv.set_value(1.0)
+        def dial(c, h, col):
+            a = PI / 2 - OM * h
+            return VGroup(Circle(0.24, color=LINE, stroke_width=1.5).move_to(c),
+                          Line(c, c + 0.22 * np.array([np.cos(a), np.sin(a), 0]), color=col, stroke_width=3))
 
-        def dials():
-            w = wv.get_value(); g = VGroup()
-            for j in range(8):
-                c = np.array([-4.9 + 1.4 * j, -0.5, 0])
-                ang = j * w * OM
-                g.add(Circle(0.42, color=LINE, stroke_width=1.5).move_to(c),
-                      Line(c, c + 0.4 * np.array([np.cos(ang), np.sin(ang), 0]), color=AMBER, stroke_width=3),
-                      T(f"j = {j}", 16, FAINT).move_to(c + DOWN * 0.72))
-            return g
-
-        dl = always_redraw(dials)
-        wtxt2 = always_redraw(lambda: T(f"w = {wv.get_value():.2f}", 30, AMBER, BOLD).move_to([4.6, 0.75, 0]))
-        self.add(dl); self.play(FadeIn(dl), FadeIn(wtxt2), run_time=0.8)
-        self.wait(0.8)
-        self.play(wv.animate.set_value(2.0), run_time=2.6, rate_func=smooth)
-        eq7 = M_("<i>q</i><sub><i>j</i></sub> · <i>k</i><sub><i>i</i></sub> depends on (<i>j</i> − <i>i</i>) · <i>w</i>: a distance in time, not in tokens", 28, PAPER).move_to(DOWN * 2.0)
-        self.play(FadeIn(eq7, shift=UP * 0.1), self.caption("So the attention also measures distance in hours, whatever the rate"), run_time=1.0)
-        self.wait(2.6)
-        self.remove(dl, wtxt2)
-        self.play(FadeOut(VGroup(head_att, eq6, eq7, dials(), wtxt2.copy())), run_time=0.7)
+        dt = VGroup(*[dial(np.array([X(h), 1.3 - 0.05, 0]) + DOWN * 0.0, h, PAPER) for h in range(13)])
+        dt.shift(DOWN * 0.0)
+        db = VGroup(*[dial(np.array([X(2 * i), -0.05, 0]), 2 * i, AMBER) for i in range(7)])
+        self.play(FadeOut(eqp), FadeOut(note), self.caption(
+            "RoPE turns each token by an angle that grows with its position"), run_time=0.9)
+        self.play(LaggedStart(*[FadeIn(d) for d in dt], lag_ratio=0.06), run_time=1.6)
+        self.play(LaggedStart(*[FadeIn(d) for d in db], lag_ratio=0.1), run_time=1.4)
+        self.play(self.caption("Same hour, same angle, whatever the rate: distances are measured in time"), run_time=0.9)
+        self.wait(3.4)
+        self.play(FadeOut(VGroup(head, ruler, top_row, bot_row, lt, lb, mark, dt, db)), run_time=0.8)
 
         # 4. back on the hourly grid, mixed
         fans = [top.fan(D["rates"][k]["q"], AMBER, 0.75) for k in D["keep"]]
