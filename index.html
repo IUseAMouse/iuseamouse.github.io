@@ -301,10 +301,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   function series(k) {
     const f = [], n = 3 + (k % 3);
     for (let i = 0; i < n; i++) f.push({ w: 0.004 + rand() * 0.02, p: rand() * 6.28, a: 0.3 + rand() * 0.7 });
-    return { f, trend: (rand() - 0.5) * 0.0006, noise: 0.08 + rand() * 0.12 };
+    return { f, drift: { w: 0.0008 + rand() * 0.0012, p: rand() * 6.28, a: 0.35 + rand() * 0.35 }, noise: 0.08 + rand() * 0.12 };
   }
   function value(s, x) {
-    let v = s.trend * x;
+    let v = s.drift.a * Math.sin(s.drift.w * x + s.drift.p);
     for (const c of s.f) v += c.a * Math.sin(c.w * x + c.p);
     return v / 2.2;
   }
