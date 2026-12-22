@@ -97,6 +97,8 @@ section { padding-block: var(--s5); }
 .stats span { font-size: 0.8125rem; color: var(--faint); }
 .media { margin: 0; background: var(--ink-2); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .media img { display: block; width: 100%; height: auto; }
+.media video { display: block; width: 100%; height: auto; background: var(--ink); }
+.media figcaption a { color: var(--muted); }
 .media figcaption { font-size: 0.8125rem; color: var(--faint); padding: 0.6rem 0.9rem; border-top: 1px solid var(--line); }
 .media.light { background: #fbfaf6; }
 .media.light img { mix-blend-mode: multiply; }
@@ -194,8 +196,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         </nav>
       </div>
       <figure class="media">
-        <img src="assets/img/timessm_10m_board.png" alt="GIFT-Eval scores of TimeSSM-10M beside other models of its size" width="1220" height="557" loading="lazy">
-        <figcaption>GIFT-Eval, CRPS relative to seasonal naive (lower is better).</figcaption>
+        <video src="assets/img/timessm_10m_explainer.mp4" poster="assets/img/timessm_10m_explainer_poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata" aria-label="How TimeSSM-10M forecasts: RateIN scores several sampling rates of the series on its own past, the trunk of S4D and attention layers runs twice over patches of 16 steps and outputs nine quantiles, and the forecasts of the kept rates are mixed on the native grid"></video>
+        <figcaption>How it forecasts, on an hourly series of UCI electricity: real outputs of the model. <a href="assets/img/timessm_10m_board.png">GIFT-Eval against other models of its size</a>.</figcaption>
       </figure>
     </article>
 
