@@ -184,7 +184,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <div class="project-text">
         <p class="meta">Model · December 2026 · 9.62M parameters</p>
         <h3>TimeSSM-2</h3>
-        <p>The TimeSSM trunk made multivariate. Every row of an item, the target and its covariates, known ahead or only in the past, goes through the same state space and attention layers, and before each layer a target reads the other rows at the same instant. A covariate never reads a target, and a target alone is forecast as by the univariate trunk.</p>
+        <p>The TimeSSM trunk made multivariate. Every row of an item, the target and its covariates, known ahead or only in the past, goes through the same state space and attention layers, and before each layer a target reads the other rows at the same instant. A covariate never reads a target, and a target alone is forecast as by the univariate trunk. It was trained on contexts of up to 32,768 points and to forecast horizons of up to 720 points.</p>
         <ul class="stats">
           <li><b>50.49</b><span>skill, fev-bench</span></li>
           <li><b>52.30</b><span>tasks with covariates, fev-bench</span></li>
